@@ -53,6 +53,7 @@ describe('primitives tests', () => {
     {name: 'Torus', create: () => primitives.createTorusVertices(1, 0.3, 12, 8)},
     {name: 'Disc', create: () => primitives.createDiscVertices(1, 12, 3, 0.3)},
     {name: '3DF', create: () => primitives.create3DFVertices()},
+    {name: 'Crescent', create: () => primitives.createCrescentVertices(1, 1.5, 0.5, 0.2, 24)},
   ];
 
   for (const {name, create} of tests) {
@@ -60,5 +61,31 @@ describe('primitives tests', () => {
       checkNormalsMatchWinding(create());
     });
   }
+
+  it('createCrescentVertices normals are perpendicular to the surface', () => {
+    const {position, normal, indices} = primitives.createCrescentVertices(1, 1.5, 0.5, 0.2, 48);
+    const getVec = (array, ndx) => [array[ndx * 3], array[ndx * 3 + 1], array[ndx * 3 + 2]];
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    let maxAngle = 0;
+    for (let i = 0; i < indices.length; i += 3) {
+      const [p0, p1, p2] = [0, 1, 2].map(j => getVec(position, indices[i + j]));
+      const u = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+      const v = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
+      const faceNormal = [
+        u[1] * v[2] - u[2] * v[1],
+        u[2] * v[0] - u[0] * v[2],
+        u[0] * v[1] - u[1] * v[0],
+      ];
+      if (Math.hypot(...faceNormal) < 1e-9) {
+        continue;
+      }
+      for (let j = 0; j < 3; ++j) {
+        const n = getVec(normal, indices[i + j]);
+        const cos = dot(faceNormal, n) / Math.hypot(...faceNormal) / Math.hypot(...n);
+        maxAngle = Math.max(maxAngle, Math.acos(Math.min(1, cos)) * 180 / Math.PI);
+      }
+    }
+    assertTruthy(maxAngle < 5, `max angle between a vertex normal and its face normal is ${maxAngle} degrees`);
+  });
 
 });
