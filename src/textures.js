@@ -1057,7 +1057,7 @@ function setTextureFilteringForSizeInternal(gl, tex, {options, width, height, in
   width = width || options.width;
   height = height || options.height;
   gl.bindTexture(target, tex);
-  if (lastMipLevelUploaded > 1) {
+  if (lastMipLevelUploaded > 0) {
     const lastLevelWidth = Math.max(1, width >> lastMipLevelUploaded);
     const lastLevelHeight = Math.max(1, height >> lastMipLevelUploaded);
     // Note: This is a guess. The user can set maxLod etc...

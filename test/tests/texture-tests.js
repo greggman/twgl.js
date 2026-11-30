@@ -191,6 +191,37 @@ describe('texture tests', () => {
     gl.deleteTexture(texture);
   });
 
+  itWebGL2('test uploading exactly 2 mip levels does not generate mips over level 1', () => {
+    const {gl} = createContext2();
+    setCanvasAndViewportSizeTo1x1(gl);
+
+    const y = [255, 255,   0, 255];
+    const r = [255,   0,   0, 255];
+
+    const data = new Uint8Array([
+      y, y,
+      y, y,
+      r,
+    ].flat());
+
+    const texture = twgl.createTexture(gl, { width: 2, height: 2, src: data });
+    assertNoWebGLError(gl);
+
+    const drawFn = create1PixelLodSelectingRenderingProgram(gl);
+    const tests = [
+      { lod: 0, expected: y },
+      { lod: 1, expected: r },
+    ];
+    tests.forEach(({lod, expected}, i) => {
+      drawFn(gl, lod);
+      checkColor(gl, expected, `mipLevel: ${i}`);
+    });
+
+    assertNoWebGLError(gl);
+
+    gl.deleteTexture(texture);
+  });
+
   itWebGL2(`test compressed texture format EXT_texture_compression_bptc`, ['EXT_texture_compression_bptc'], async() => {
     const {gl} = createContext2();
     twgl.addExtensionsToContext(gl);
