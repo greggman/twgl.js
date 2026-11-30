@@ -8,9 +8,8 @@
 4. Make changes to your clone of the repository.
 5. Submit a pull request.
 
-## Contrubution Guidelines
+## Contribution Guidelines
 
-*  Always make your contributions for the latest dev branch, not master.
 *  Create separate branches per patch or feature.
 *  Once done with a patch / feature do not add more commits to a feature branch (pull requests are not repository state snapshots, any change you do in that branch will be included in the pull request).
 *  If you add a new feature it's good to add also an example (both for showing how it's used and for testing it still works after eventual refactorings).
