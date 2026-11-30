@@ -76,15 +76,9 @@ function setDefaultType(ctor) {
  */
 function create(x, y, z) {
   const dst = new VecType(3);
-  if (x) {
-    dst[0] = x;
-  }
-  if (y) {
-    dst[1] = y;
-  }
-  if (z) {
-    dst[2] = z;
-  }
+  dst[0] = x || 0;
+  dst[1] = y || 0;
+  dst[2] = z || 0;
   return dst;
 }
 
