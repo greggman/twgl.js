@@ -1,0 +1,120 @@
+# Every push and pull request: lint, build, and test.
+# If that passes:
+#   * a push to main deploys the site (with the built files) to the gh-pages branch
+#   * a push of a version tag (v1.2.3) publishes twgl.js and twgl-base.js to npm
+name: Build and Deploy
+on:
+  push:
+  pull_request:
+permissions: {}
+jobs:
+  build:
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout 🍔🍟🥤
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Use Node.js 😂
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install, Build and Test 🧪
+        run: |
+          npm ci
+          npm run check-ci
+
+      - name: Upload Screenshots ⬆️
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: ./screenshots/*.png
+          overwrite: true
+
+      - name: Upload build artifacts ⬆️
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        uses: actions/upload-artifact@v4
+        with:
+          name: build
+          # Keep this list in sync with the clip-for-deploy section of .gitignore
+          path: |
+            dist/
+            docs/
+            index.html
+            npm/base/
+            examples/js/browserified-example.js
+            examples/textures-typescript.js
+            examples/textures-typescript.js.map
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: deploy
+    concurrency:
+      group: deploy-gh-pages
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout 🛎️
+        uses: actions/checkout@v4
+
+      - name: Download build artifacts ⬇️
+        uses: actions/download-artifact@v4
+        with:
+          name: build
+
+      - name: Prep for deploy 🧹
+        run: node build/tools/prep-for-deploy.js
+
+      - name: Deploy to GitHub Pages 🚀
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: .
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: deploy
+    permissions:
+      contents: read
+      id-token: write  # npm trusted publishing (OIDC), no NPM_TOKEN needed
+    steps:
+      - name: Checkout 🛎️
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Download build artifacts ⬇️
+        uses: actions/download-artifact@v4
+        with:
+          name: build
+
+      - name: Use Node.js 😂
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Check tag matches package.json version 🏷️
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          BASE_VERSION=$(node -p "require('./npm/base/package.json').version")
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ] || [ "v$BASE_VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match package.json ($VERSION) / npm/base/package.json ($BASE_VERSION)"
+            exit 1
+          fi
+
+      - name: Publish twgl.js to npm 📖
+        run: npm publish
+
+      - name: Publish twgl-base.js to npm 📖
+        run: npm publish ./npm/base

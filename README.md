@@ -1,7 +1,7 @@
 TWGL: A Tiny WebGL helper Library<div id="pronounce" style="font-size: xx-small;">[rhymes with wiggle]</div>
 =====================================================
 
-[![Build Status](https://github.com/greggman/twgl.js/actions/workflows/test.yml/badge.svg)](https://github.com/greggman/twgl.js/actions/workflows/test.yml)
+[![Build Status](https://github.com/greggman/twgl.js/actions/workflows/build-and-deploy.yml/badge.svg)](https://github.com/greggman/twgl.js/actions/workflows/build-and-deploy.yml)
 
 This library's sole purpose is to make using the WebGL API less verbose.
 
@@ -16,7 +16,7 @@ Not including the shaders (which is a simple quad shader) here's the entire code
 
 ```html
 <canvas id="c"></canvas>
-<script src="../dist/7.x/twgl-full.min.js"></script>
+<script src="https://twgljs.org/dist/7.x/twgl-full.min.js"></script>
 <script>
   const gl = document.getElementById("c").getContext("webgl");
   const programInfo = twgl.createProgramInfo(gl, ["vs", "fs"]);
@@ -507,16 +507,6 @@ See the examples. Otherwise there's a few different versions
 
 ## Download
 
-*   from github
-
-    [http://github.com/greggman/twgl.js](http://github.com/greggman/twgl.js)
-
-*   from bower
-
-    ```bash
-    bower install twgl.js
-    ```
-
 *   from npm
 
     ```bash
@@ -529,10 +519,31 @@ See the examples. Otherwise there's a few different versions
     npm install twgl-base.js
     ```
 
-*   from git
+*   from a CDN
+
+    ```html
+    <script src="https://cdn.jsdelivr.net/npm/twgl.js@7/dist/7.x/twgl-full.min.js"></script>
+    ```
+
+    ```js
+    import * as twgl from 'https://cdn.jsdelivr.net/npm/twgl.js@7/dist/7.x/twgl-full.module.js';
+    ```
+
+*   from the website
+
+    [https://twgljs.org/dist/7.x/twgl-full.min.js](https://twgljs.org/dist/7.x/twgl-full.min.js),
+    [https://twgljs.org/dist/7.x/twgl-full.module.js](https://twgljs.org/dist/7.x/twgl-full.module.js), etc...
+
+*   from github
+
+    The built files are in the [`gh-pages` branch](https://github.com/greggman/twgl.js/tree/gh-pages/dist/7.x).
+    The `main` branch only has the source. To build it yourself:
 
     ```bash
     git clone https://github.com/greggman/twgl.js.git
+    cd twgl.js
+    npm ci
+    npm run build
     ```
 
 ## Rationale and other chit-chat
