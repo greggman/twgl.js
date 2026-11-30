@@ -1,5 +1,5 @@
 /*!
- * @license twgl.js 7.0.2 Copyright (c) 2015, Gregg Tavares All Rights Reserved.
+ * @license twgl.js 7.0.4 Copyright (c) 2015, Gregg Tavares All Rights Reserved.
  * Available via the MIT license.
  * see: http://github.com/greggman/twgl.js for details
  */
@@ -5963,7 +5963,7 @@ function setTextureFilteringForSizeInternal(gl, tex, _ref2) {
   width = width || options.width;
   height = height || options.height;
   gl.bindTexture(target, tex);
-  if (lastMipLevelUploaded > 1) {
+  if (lastMipLevelUploaded > 0) {
     var lastLevelWidth = Math.max(1, width >> lastMipLevelUploaded);
     var lastLevelHeight = Math.max(1, height >> lastMipLevelUploaded);
     // Note: This is a guess. The user can set maxLod etc...
@@ -6632,7 +6632,7 @@ function setTextureFromArray(gl, tex, src, options) {
     var _loop = function _loop() {
       var mipWidth = Math.max(1, width >> mipLevelOffset);
       var mipHeight = Math.max(1, height >> mipLevelOffset);
-      var mipDepth = target === TEXTURE_2D ? Math.max(1, depth >> mipLevelOffset) : depth;
+      var mipDepth = target === TEXTURE_3D ? Math.max(1, depth >> mipLevelOffset) : depth || 1;
       var blocksAcross = Math.ceil(mipWidth / blockWidth);
       var blocksDown = Math.ceil(mipHeight / blockHeight);
       var numFaces = target === TEXTURE_CUBE_MAP ? 6 : 1;
@@ -6717,7 +6717,7 @@ function getTextureSize(target, src, options, internalFormat, format, type) {
         dimensions = guessDimensions(gl, target, width, depth, numElements / height);
         width = dimensions.width;
         depth = dimensions.height;
-      } else {
+      } else if (!width || !height) {
         dimensions = guessDimensions(gl, target, width, height, numElements / depth);
         width = dimensions.width;
         height = dimensions.height;

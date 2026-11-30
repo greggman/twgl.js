@@ -1,5 +1,5 @@
 /*!
- * @license twgl.js 7.0.2 Copyright (c) 2015, Gregg Tavares All Rights Reserved.
+ * @license twgl.js 7.0.4 Copyright (c) 2015, Gregg Tavares All Rights Reserved.
  * Available via the MIT license.
  * see: http://github.com/greggman/twgl.js for details
  */
@@ -1940,8 +1940,7 @@ function setAxis(a, v, axis, dst) {
  * the distances to the near and far clipping planes.  Note that near and far
  * are not z coordinates, but rather they are distances along the negative
  * z-axis.  The matrix generated sends the viewing frustum to the unit box.
- * We assume a unit box extending from -1 to 1 in the x and y dimensions and
- * from 0 to 1 in the z dimension.
+ * We assume a unit box extending from -1 to 1 in the x, y and z dimensions.
  * @param {number} fieldOfViewYInRadians The camera angle from top to bottom (in radians).
  * @param {number} aspect The aspect ratio width / height.
  * @param {number} zNear The depth (negative z coordinate)
@@ -2019,8 +2018,7 @@ function ortho(left, right, bottom, top, near, far, dst) {
  * distances to the near and far clipping planes. Note that near and far are not
  * z coordinates, but rather they are distances along the negative z-axis. The
  * matrix generated sends the viewing frustum to the unit box. We assume a unit
- * box extending from -1 to 1 in the x and y dimensions and from 0 to 1 in the z
- * dimension.
+ * box extending from -1 to 1 in the x, y and z dimensions.
  * @param {number} left The x coordinate of the left plane of the box.
  * @param {number} right The x coordinate of the right plane of the box.
  * @param {number} bottom The y coordinate of the bottom plane of the box.
@@ -2046,11 +2044,11 @@ function frustum(left, right, bottom, top, near, far, dst) {
   dst[7] = 0;
   dst[8] = (left + right) / dx;
   dst[9] = (top + bottom) / dy;
-  dst[10] = far / dz;
+  dst[10] = (near + far) / dz;
   dst[11] = -1;
   dst[12] = 0;
   dst[13] = 0;
-  dst[14] = near * far / dz;
+  dst[14] = 2 * near * far / dz;
   dst[15] = 0;
   return dst;
 }
@@ -3622,29 +3620,29 @@ function create3DFVertices() {
   // left column front
   // top rung front
   // middle rung front
-  18, 0, 0, 1,
+  18, 0, 0, -1,
   // left column back
   // top rung back
   // middle rung back
-  18, 0, 0, -1,
+  18, 0, 0, 1,
   // top
-  6, 0, 1, 0,
+  6, 0, -1, 0,
   // top rung front
   6, 1, 0, 0,
   // under top rung
-  6, 0, -1, 0,
+  6, 0, 1, 0,
   // between top rung and middle
   6, 1, 0, 0,
   // top of middle rung
-  6, 0, 1, 0,
+  6, 0, -1, 0,
   // front of middle rung
   6, 1, 0, 0,
   // bottom of middle rung.
-  6, 0, -1, 0,
+  6, 0, 1, 0,
   // front of bottom
   6, 1, 0, 0,
   // bottom
-  6, 0, -1, 0,
+  6, 0, 1, 0,
   // left side
   6, -1, 0, 0]);
   var colors = expandRLEData([
@@ -3814,7 +3812,11 @@ function createCrescentVertices(verticalRadius, outerRadius, innerRadius, thickn
       var py = c * verticalRadius;
       var pz = s * radius;
       positions.push(px, py, pz);
-      var n = v3.add(v3.multiply([0, s, c], normalMult), normalAdd);
+      // The arc is (cos(angle) * verticalRadius, sin(angle) * radius) in y, z.
+      // Its normal is its derivative rotated 90 degrees.
+      var dz = c * (verticalRadius + 2 * (arcRadius - verticalRadius) * s);
+      var arcNormal = v3.normalize([0, dz, s * verticalRadius]);
+      var n = v3.add(v3.multiply(arcNormal, normalMult), normalAdd);
       normals.push(n);
       texcoords.push(uBack * uMult + uAdd, v);
     }
@@ -3825,7 +3827,7 @@ function createCrescentVertices(verticalRadius, outerRadius, innerRadius, thickn
     var uBack = (x / (subdivisionsThick - 1) - 0.5) * 2;
     createArc(outerRadius, x, [1, 1, 1], [0, 0, 0], 1, 0);
     createArc(outerRadius, x, [0, 0, 0], [uBack, 0, 0], 0, 0);
-    createArc(innerRadius, x, [1, 1, 1], [0, 0, 0], 1, 0);
+    createArc(innerRadius, x, [-1, -1, -1], [0, 0, 0], 1, 0);
     createArc(innerRadius, x, [0, 0, 0], [uBack, 0, 0], 0, 1);
   }
 
@@ -8938,7 +8940,7 @@ function setTextureFilteringForSizeInternal(gl, tex, _ref2) {
   width = width || options.width;
   height = height || options.height;
   gl.bindTexture(target, tex);
-  if (lastMipLevelUploaded > 1) {
+  if (lastMipLevelUploaded > 0) {
     var lastLevelWidth = Math.max(1, width >> lastMipLevelUploaded);
     var lastLevelHeight = Math.max(1, height >> lastMipLevelUploaded);
     // Note: This is a guess. The user can set maxLod etc...
@@ -9607,7 +9609,7 @@ function setTextureFromArray(gl, tex, src, options) {
     var _loop = function _loop() {
       var mipWidth = Math.max(1, width >> mipLevelOffset);
       var mipHeight = Math.max(1, height >> mipLevelOffset);
-      var mipDepth = target === TEXTURE_2D ? Math.max(1, depth >> mipLevelOffset) : depth;
+      var mipDepth = target === TEXTURE_3D ? Math.max(1, depth >> mipLevelOffset) : depth || 1;
       var blocksAcross = Math.ceil(mipWidth / blockWidth);
       var blocksDown = Math.ceil(mipHeight / blockHeight);
       var numFaces = target === TEXTURE_CUBE_MAP ? 6 : 1;
@@ -9692,7 +9694,7 @@ function getTextureSize(target, src, options, internalFormat, format, type) {
         dimensions = guessDimensions(gl, target, width, depth, numElements / height);
         width = dimensions.width;
         depth = dimensions.height;
-      } else {
+      } else if (!width || !height) {
         dimensions = guessDimensions(gl, target, width, height, numElements / depth);
         width = dimensions.width;
         height = dimensions.height;
