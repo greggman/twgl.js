@@ -44,7 +44,7 @@ see: http://github.com/greggman/twgl.js for details
   </div>
   <div id="content">
     <h1>TWGL: A Tiny WebGL helper Library<div id="pronounce" style="font-size: xx-small;">[rhymes with wiggle]</div></h1>
-<p><a href="https://github.com/greggman/twgl.js/actions/workflows/test.yml"><img src="https://github.com/greggman/twgl.js/actions/workflows/test.yml/badge.svg" alt="Build Status"></a></p>
+<p><a href="https://github.com/greggman/twgl.js/actions/workflows/build-and-deploy.yml"><img src="https://github.com/greggman/twgl.js/actions/workflows/build-and-deploy.yml/badge.svg" alt="Build Status"></a></p>
 <p>This library&#39;s sole purpose is to make using the WebGL API less verbose.</p>
 <h2>TL;DR</h2>
 <p>If you want to get stuff done use <a href="http://threejs.org">three.js</a>. If you want
@@ -52,7 +52,7 @@ to do stuff low-level with WebGL consider using <a href="http://github.com/gregg
 <h2>The tiniest example</h2>
 <p>Not including the shaders (which is a simple quad shader) here&#39;s the entire code</p>
 <pre><code class="language-html">&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;
-&lt;script src=&quot;../dist/7.x/twgl-full.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://twgljs.org/dist/7.x/twgl-full.min.js&quot;&gt;&lt;/script&gt;
 &lt;script&gt;
   const gl = document.getElementById(&quot;c&quot;).getContext(&quot;webgl&quot;);
   const programInfo = twgl.createProgramInfo(gl, [&quot;vs&quot;, &quot;fs&quot;]);
@@ -479,13 +479,6 @@ or JavaScript arrays.</p>
 </ul>
 <h2>Download</h2>
 <ul>
-<li><p>from github</p>
-<p><a href="http://github.com/greggman/twgl.js">http://github.com/greggman/twgl.js</a></p>
-</li>
-<li><p>from bower</p>
-<pre><code class="language-bash">bower install twgl.js
-</code></pre>
-</li>
 <li><p>from npm</p>
 <pre><code class="language-bash">npm install twgl.js
 </code></pre>
@@ -493,8 +486,23 @@ or JavaScript arrays.</p>
 <pre><code class="language-bash">npm install twgl-base.js
 </code></pre>
 </li>
-<li><p>from git</p>
+<li><p>from a CDN</p>
+<pre><code class="language-html">&lt;script src=&quot;https://cdn.jsdelivr.net/npm/twgl.js@7/dist/7.x/twgl-full.min.js&quot;&gt;&lt;/script&gt;
+</code></pre>
+<pre><code class="language-js">import * as twgl from &#39;https://cdn.jsdelivr.net/npm/twgl.js@7/dist/7.x/twgl-full.module.js&#39;;
+</code></pre>
+</li>
+<li><p>from the website</p>
+<p><a href="https://twgljs.org/dist/7.x/twgl-full.min.js">https://twgljs.org/dist/7.x/twgl-full.min.js</a>,
+<a href="https://twgljs.org/dist/7.x/twgl-full.module.js">https://twgljs.org/dist/7.x/twgl-full.module.js</a>, etc...</p>
+</li>
+<li><p>from github</p>
+<p>The built files are in the <a href="https://github.com/greggman/twgl.js/tree/gh-pages/dist/7.x"><code>gh-pages</code> branch</a>.
+The <code>main</code> branch only has the source. To build it yourself:</p>
 <pre><code class="language-bash">git clone https://github.com/greggman/twgl.js.git
+cd twgl.js
+npm ci
+npm run build
 </code></pre>
 </li>
 </ul>

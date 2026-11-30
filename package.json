@@ -6,7 +6,7 @@
   "types": "dist/7.x/twgl-full.d.ts",
   "module": "dist/7.x/twgl-full.module.js",
   "scripts": {
-    "check-ci": "npm run lint && npm run build && npm test",
+    "check-ci": "npm run check-version-paths && npm run lint && npm run build-ci && npm test",
     "test": "npm run testts && npm run testbrowser",
     "testts": "tsc --project test/src/ts/",
     "testbrowser": "node test/puppeteer.js",
@@ -14,12 +14,15 @@
     "lint": "grunt eslint",
     "build": "grunt build",
     "buildts": "grunt buildts",
-    "bumpminor": "grunt bumpminor",
-    "bumpmajor": "grunt bumpmajor",
-    "bumppatch": "grunt bumppatch",
+    "bumpminor": "npm version minor",
+    "bumpmajor": "node build/tools/bump-major.js",
+    "bumppatch": "npm version patch",
     "builddocs": "grunt docs",
     "browserify": "grunt browserify",
-    "serve": "servez"
+    "serve": "servez",
+    "build-ci": "grunt build browserify",
+    "check-version-paths": "node build/tools/check-version-paths.js",
+    "version": "node build/tools/check-version-paths.js"
   },
   "repository": {
     "type": "git",
