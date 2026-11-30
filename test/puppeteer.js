@@ -88,7 +88,7 @@ async function test(port) {
   });
 
   const testPages = [
-    {url: `http://localhost:${port}/test/index.html?reporter=spec&timeout=10000` },
+    {url: `http://localhost:${port}/test/index.html?reporter=spec` },
     ...getExamples(port),
   ];
 
