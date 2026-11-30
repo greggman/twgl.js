@@ -1,7 +1,11 @@
 # Every push and pull request: lint, build, and test.
 # If that passes:
-#   * a push to main deploys the site (with the built files) to the gh-pages branch
+#   * a push to main deploys the site to the gh-pages branch. The examples,
+#     index.html, etc come from main but the library (dist/N.x, npm/base/dist/N.x)
+#     and docs come from a build of the latest release tag, so the site always
+#     serves the released library, not unreleased changes.
 #   * a push of a version tag (v1.2.3) publishes twgl.js and twgl-base.js to npm
+#     and deploys the site with that release's library and docs.
 name: Build and Deploy
 on:
   push:
@@ -53,7 +57,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     environment: deploy
     concurrency:
@@ -64,11 +68,42 @@ jobs:
     steps:
       - name: Checkout 🛎️
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # need tags to find the latest release
 
       - name: Download build artifacts ⬇️
         uses: actions/download-artifact@v4
         with:
           name: build
+
+      - name: Use Node.js 😂
+        if: github.ref == 'refs/heads/main'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # On a push to main, replace the library and docs with those of the
+      # latest release so unreleased changes don't show up on the site.
+      # On a tag push the build already is the release.
+      - name: Use library and docs from latest release 🏷️
+        if: github.ref == 'refs/heads/main'
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 1
+        run: |
+          TAG=$(git describe --tags --abbrev=0 --match 'v*' HEAD)
+          echo "using library and docs from $TAG"
+          RELEASE="$RUNNER_TEMP/release"
+          git worktree add "$RELEASE" "$TAG"
+          (cd "$RELEASE" && npm ci && npx grunt build browserify)
+          VERDIR=$(node -p "require('$RELEASE/package.json').version.split('.')[0] + '.x'")
+          for dir in "dist/$VERDIR" "npm/base/dist/$VERDIR" docs; do
+            rm -rf "$dir"
+            mkdir -p "$(dirname "$dir")"
+            cp -R "$RELEASE/$dir" "$dir"
+          done
+          # bundles the library
+          cp "$RELEASE/examples/js/browserified-example.js" examples/js/
+          git worktree remove --force "$RELEASE"
 
       - name: Prep for deploy 🧹
         run: node build/tools/prep-for-deploy.js
