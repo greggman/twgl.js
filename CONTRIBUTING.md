@@ -80,7 +80,11 @@ To quit the web server type Ctrl-C.
 ## Releasing (maintainers)
 
 Every push to `main` builds, tests, and, if that passes, deploys the site
-(including `dist` and `docs`) to the `gh-pages` branch which is served at https://twgljs.org.
+to the `gh-pages` branch which is served at https://twgljs.org. Examples and other
+site content come from `main`, but the library (`dist/<major>.x`) and `docs` come
+from the latest release tag, so fixing or adding an example doesn't need a release,
+and unreleased library changes don't show up on the site. An example that needs an
+unreleased feature will not work on the site until the next release.
 
 To publish to npm, bump the version and push the tag
 

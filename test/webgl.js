@@ -40,13 +40,29 @@ export function setCanvasAndViewportSizeTo1x1(gl) {
   gl.viewport(0, 0, 1, 1);
 }
 
+// Browsers only allow a limited number of active WebGL contexts and warn
+// ("Too many active WebGL contexts") when the oldest gets lost. Tests make a
+// lot of contexts, so lose old ones ourselves to stay under the limit.
+const maxActiveContexts = 8;
+const activeContexts = [];
+
+function trackContext(gl) {
+  if (gl) {
+    activeContexts.push(gl);
+    while (activeContexts.length > maxActiveContexts) {
+      activeContexts.shift().getExtension('WEBGL_lose_context')?.loseContext();
+    }
+  }
+  return gl;
+}
+
 export function createContext() {
-  const gl = document.createElement('canvas').getContext('webgl');
+  const gl = trackContext(document.createElement('canvas').getContext('webgl'));
   return { gl };
 }
 
 export function createContext2() {
-  const gl = document.createElement('canvas').getContext('webgl2');
+  const gl = trackContext(document.createElement('canvas').getContext('webgl2'));
   return { gl };
 }
 

@@ -10,7 +10,7 @@
     "test": "npm run testts && npm run testbrowser",
     "testts": "tsc --project test/src/ts/",
     "testbrowser": "node test/puppeteer.js",
-    "pre-push": "grunt eslint",
+    "pre-push": "npm run lint && npm run build-ci && npm test",
     "lint": "grunt eslint",
     "build": "grunt build",
     "buildts": "grunt buildts",

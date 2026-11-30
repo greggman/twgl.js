@@ -1,5 +1,5 @@
 /*!
- * @license twgl.js 7.0.3 Copyright (c) 2015, Gregg Tavares All Rights Reserved.
+ * @license twgl.js 7.0.2 Copyright (c) 2015, Gregg Tavares All Rights Reserved.
  * Available via the MIT license.
  * see: http://github.com/greggman/twgl.js for details
  */
@@ -1940,7 +1940,8 @@ function setAxis(a, v, axis, dst) {
  * the distances to the near and far clipping planes.  Note that near and far
  * are not z coordinates, but rather they are distances along the negative
  * z-axis.  The matrix generated sends the viewing frustum to the unit box.
- * We assume a unit box extending from -1 to 1 in the x, y and z dimensions.
+ * We assume a unit box extending from -1 to 1 in the x and y dimensions and
+ * from 0 to 1 in the z dimension.
  * @param {number} fieldOfViewYInRadians The camera angle from top to bottom (in radians).
  * @param {number} aspect The aspect ratio width / height.
  * @param {number} zNear The depth (negative z coordinate)
@@ -2018,7 +2019,8 @@ function ortho(left, right, bottom, top, near, far, dst) {
  * distances to the near and far clipping planes. Note that near and far are not
  * z coordinates, but rather they are distances along the negative z-axis. The
  * matrix generated sends the viewing frustum to the unit box. We assume a unit
- * box extending from -1 to 1 in the x, y and z dimensions.
+ * box extending from -1 to 1 in the x and y dimensions and from 0 to 1 in the z
+ * dimension.
  * @param {number} left The x coordinate of the left plane of the box.
  * @param {number} right The x coordinate of the right plane of the box.
  * @param {number} bottom The y coordinate of the bottom plane of the box.
@@ -2044,11 +2046,11 @@ function frustum(left, right, bottom, top, near, far, dst) {
   dst[7] = 0;
   dst[8] = (left + right) / dx;
   dst[9] = (top + bottom) / dy;
-  dst[10] = (near + far) / dz;
+  dst[10] = far / dz;
   dst[11] = -1;
   dst[12] = 0;
   dst[13] = 0;
-  dst[14] = 2 * near * far / dz;
+  dst[14] = near * far / dz;
   dst[15] = 0;
   return dst;
 }
@@ -3620,29 +3622,29 @@ function create3DFVertices() {
   // left column front
   // top rung front
   // middle rung front
-  18, 0, 0, -1,
+  18, 0, 0, 1,
   // left column back
   // top rung back
   // middle rung back
-  18, 0, 0, 1,
+  18, 0, 0, -1,
   // top
-  6, 0, -1, 0,
+  6, 0, 1, 0,
   // top rung front
   6, 1, 0, 0,
   // under top rung
-  6, 0, 1, 0,
+  6, 0, -1, 0,
   // between top rung and middle
   6, 1, 0, 0,
   // top of middle rung
-  6, 0, -1, 0,
+  6, 0, 1, 0,
   // front of middle rung
   6, 1, 0, 0,
   // bottom of middle rung.
-  6, 0, 1, 0,
+  6, 0, -1, 0,
   // front of bottom
   6, 1, 0, 0,
   // bottom
-  6, 0, 1, 0,
+  6, 0, -1, 0,
   // left side
   6, -1, 0, 0]);
   var colors = expandRLEData([

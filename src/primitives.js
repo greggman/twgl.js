@@ -1462,7 +1462,11 @@ function create3DFVertices() {
       const py = c * verticalRadius;
       const pz = s * radius;
       positions.push(px, py, pz);
-      const n = v3.add(v3.multiply([0, s, c], normalMult), normalAdd);
+      // The arc is (cos(angle) * verticalRadius, sin(angle) * radius) in y, z.
+      // Its normal is its derivative rotated 90 degrees.
+      const dz = c * (verticalRadius + 2 * (arcRadius - verticalRadius) * s);
+      const arcNormal = v3.normalize([0, dz, s * verticalRadius]);
+      const n = v3.add(v3.multiply(arcNormal, normalMult), normalAdd);
       normals.push(n);
       texcoords.push(uBack * uMult + uAdd, v);
     }
@@ -1473,7 +1477,7 @@ function create3DFVertices() {
     const uBack = (x / (subdivisionsThick - 1) - 0.5) * 2;
     createArc(outerRadius, x, [1, 1, 1], [0,     0, 0], 1, 0);
     createArc(outerRadius, x, [0, 0, 0], [uBack, 0, 0], 0, 0);
-    createArc(innerRadius, x, [1, 1, 1], [0,     0, 0], 1, 0);
+    createArc(innerRadius, x, [-1, -1, -1], [0,     0, 0], 1, 0);
     createArc(innerRadius, x, [0, 0, 0], [uBack, 0, 0], 0, 1);
   }
 
