@@ -86,6 +86,21 @@ function check(Type) {
       testV3WithDest1(func, expected);
     }
 
+    it('should create', function() {
+      const expectedZero = Type === Float32Array ? new Float32Array([0, 0, 0]) : [0, 0, 0];
+      const expectedPartial = Type === Float32Array ? new Float32Array([1, 0, 3]) : [1, 0, 3];
+      const expectedFull = Type === Float32Array ? new Float32Array([1, 2, 3]) : [1, 2, 3];
+      for (const [actual, expected] of [
+        [v3.create(), expectedZero],
+        [v3.create(0, 0, 0), expectedZero],
+        [v3.create(1, 0, 3), expectedPartial],
+        [v3.create(1, 2, 3), expectedFull],
+      ]) {
+        assertEqual(actual, expected);
+        assertInstanceOf(actual, Type);
+      }
+    });
+
     it('should add', function() {
       const expected = [
         3, 5, 7,
