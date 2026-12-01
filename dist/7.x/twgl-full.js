@@ -1,5 +1,5 @@
 /*!
- * @license twgl.js 7.0.4 Copyright (c) 2015, Gregg Tavares All Rights Reserved.
+ * @license twgl.js 7.0.5 Copyright (c) 2015, Gregg Tavares All Rights Reserved.
  * Available via the MIT license.
  * see: http://github.com/greggman/twgl.js for details
  */
@@ -11016,15 +11016,9 @@ function setDefaultType(ctor) {
  */
 function create(x, y, z) {
   var dst = new VecType(3);
-  if (x) {
-    dst[0] = x;
-  }
-  if (y) {
-    dst[1] = y;
-  }
-  if (z) {
-    dst[2] = z;
-  }
+  dst[0] = x || 0;
+  dst[1] = y || 0;
+  dst[2] = z || 0;
   return dst;
 }
 
