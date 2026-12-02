@@ -1341,7 +1341,7 @@ function createUniformBlockUniformSetter(view, isArray, rows, cols) {
  *
  * @param {WebGL2RenderingContext} gl A WebGL2RenderingContext
  * @param {WebGLProgram} program A WebGLProgram
- * @param {module:twgl.UniformBlockSpec} uniformBlockSpec. A UniformBlockSpec as returned
+ * @param {module:twgl.UniformBlockSpec} uniformBlockSpec A UniformBlockSpec as returned
  *     from {@link module:twgl.createUniformBlockSpecFromProgram}.
  * @param {string} blockName The name of the block.
  * @param {module:twgl.UniformBlockInfoOptions} [options] Optional options for using existing an existing buffer and arrayBuffer
