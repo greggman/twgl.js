@@ -391,9 +391,6 @@ function attribBufferFromArrayLike(gl, array, arrayName) {
  *
  * @param {WebGLRenderingContext} gl The webgl rendering context.
  * @param {module:twgl.Arrays} arrays The arrays
- * @param {module:twgl.BufferInfo} [srcBufferInfo] a BufferInfo to copy from
- *   This lets you share buffers. Any arrays you supply will override
- *   the buffers from srcBufferInfo.
  * @return {Object.<string, module:twgl.AttribInfo>} the attribs
  * @memberOf module:twgl/attributes
  */

@@ -452,7 +452,7 @@ function getTranslation(m, dst) {
  * Returns an axis of a 4x4 matrix as a vector with 3 entries
  * @param {module:twgl/m4.Mat4} m The matrix.
  * @param {number} axis The axis 0 = x, 1 = y, 2 = z;
- * @return {module:twgl/v3.Vec3} [dst] vector.
+ * @param {module:twgl/v3.Vec3} [dst] vector to hold result. If not passed a new one is created.
  * @return {module:twgl/v3.Vec3} The axis component of m.
  * @memberOf module:twgl/m4
  */
