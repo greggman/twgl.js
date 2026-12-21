@@ -60,7 +60,7 @@
 
 },{}],2:[function(require,module,exports){
 /*!
- * @license twgl.js 7.0.5 Copyright (c) 2015, Gregg Tavares All Rights Reserved.
+ * @license twgl.js 7.0.6 Copyright (c) 2015, Gregg Tavares All Rights Reserved.
  * Available via the MIT license.
  * see: http://github.com/greggman/twgl.js for details
  */
