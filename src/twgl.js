@@ -333,6 +333,7 @@ function getWebGLContext(canvas, opt_attribs) {
  * @param {HTMLCanvasElement} canvas The canvas tag to get
  *     context from. If one is not passed in one will be
  *     created.
+ * @param {WebGLContextAttributes} [opt_attribs] optional webgl context creation attributes
  * @return {WebGLRenderingContext} The created context.
  */
 function createContext(canvas, opt_attribs) {

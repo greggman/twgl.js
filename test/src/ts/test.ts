@@ -91,6 +91,16 @@ window.addEventListener("onload", function() {
     });
     shapes.push(bufferInfo)
 
+    const xAxis: twgl.v3.Vec3 = twgl.m4.getAxis(identity, 0);
+    twgl.m4.getAxis(identity, 1, xAxis);
+
+    const gl2 = twgl.createContext(canvas, { alpha: false, antialias: false }) as WebGL2RenderingContext;
+    const uboProgramInfo = twgl.createProgramInfo(gl2, ['vs', 'fs']);
+    const uniformBlockSpec = twgl.createUniformBlockSpecFromProgram(gl2, uboProgramInfo.program);
+    const uniformBlockInfo: twgl.UniformBlockInfo =
+        twgl.createUniformBlockInfoFromProgram(gl2, uboProgramInfo.program, uniformBlockSpec, 'Lights');
+    twgl.setUniformBlock(gl2, uboProgramInfo, uniformBlockInfo);
+
     twgl.createFramebufferInfo(gl, [
       { format: gl.RGBA, minMag: gl.NEAREST },
     ]);
