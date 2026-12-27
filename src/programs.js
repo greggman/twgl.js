@@ -1145,8 +1145,9 @@ function bindTransformFeedbackInfo(gl, transformFeedbackInfo, bufferInfo) {
     const varying = transformFeedbackInfo[name];
     if (varying) {
       const buf = bufferInfo[name];
-      if (buf.offset) {
-        gl.bindBufferRange(TRANSFORM_FEEDBACK_BUFFER, varying.index, buf.buffer, buf.offset, buf.size);
+      if (buf.offset || buf.transformFeedbackSize !== undefined) {
+        const size = buf.transformFeedbackSize === undefined ? buf.size : buf.transformFeedbackSize;
+        gl.bindBufferRange(TRANSFORM_FEEDBACK_BUFFER, varying.index, buf.buffer, buf.offset || 0, size);
       } else {
         gl.bindBufferBase(TRANSFORM_FEEDBACK_BUFFER, varying.index, buf.buffer);
       }
