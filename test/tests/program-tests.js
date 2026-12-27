@@ -529,6 +529,18 @@ describe('program tests', () => {
 
   });
 
+  itWebGL2('binds the transform feedback byte range independently of attribute size', () => {
+    const {gl} = createContext2();
+    const attribs = twgl.createAttribsFromArrays(gl, {
+      position: {data: new Float32Array(12), size: 3, offset: 12, transformFeedbackSize: 24},
+    });
+    twgl.bindTransformFeedbackInfo(gl, {position: {index: 0}}, attribs);
+    assertNoWebGLError(gl);
+    assertEqual(attribs.position.numComponents, 3);
+    assertEqual(gl.getIndexedParameter(gl.TRANSFORM_FEEDBACK_BUFFER_START, 0), 12);
+    assertEqual(gl.getIndexedParameter(gl.TRANSFORM_FEEDBACK_BUFFER_SIZE, 0), 24);
+  });
+
   describe('uniform blocks', () => {
 
     itWebGL2('test uniform block', async() => {
