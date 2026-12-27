@@ -55,6 +55,7 @@ const UNIFORM_BUFFER                 = 0x8a11;
 const TRANSFORM_FEEDBACK_BUFFER      = 0x8c8e;
 
 const TRANSFORM_FEEDBACK             = 0x8e22;
+const BUFFER_SIZE                    = 0x8764;
 
 const COMPILE_STATUS                 = 0x8b81;
 const LINK_STATUS                    = 0x8b82;
@@ -1126,6 +1127,11 @@ function createTransformFeedbackInfo(gl, program) {
   return info;
 }
 
+function getTransformFeedbackBufferSize(gl, buffer) {
+  gl.bindBuffer(TRANSFORM_FEEDBACK_BUFFER, buffer);
+  return gl.getBufferParameter(TRANSFORM_FEEDBACK_BUFFER, BUFFER_SIZE);
+}
+
 /**
  * Binds buffers for transform feedback.
  *
@@ -1146,8 +1152,9 @@ function bindTransformFeedbackInfo(gl, transformFeedbackInfo, bufferInfo) {
     if (varying) {
       const buf = bufferInfo[name];
       if (buf.offset || buf.transformFeedbackSize !== undefined) {
-        const size = buf.transformFeedbackSize === undefined ? buf.size : buf.transformFeedbackSize;
-        gl.bindBufferRange(TRANSFORM_FEEDBACK_BUFFER, varying.index, buf.buffer, buf.offset || 0, size);
+        const offset = buf.offset || 0;
+        const size = buf.transformFeedbackSize ?? (getTransformFeedbackBufferSize(gl, buf.buffer) - offset);
+        gl.bindBufferRange(TRANSFORM_FEEDBACK_BUFFER, varying.index, buf.buffer, offset, size);
       } else {
         gl.bindBufferBase(TRANSFORM_FEEDBACK_BUFFER, varying.index, buf.buffer);
       }
