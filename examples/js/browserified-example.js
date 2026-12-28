@@ -60,7 +60,7 @@
 
 },{}],2:[function(require,module,exports){
 /*!
- * @license twgl.js 7.0.6 Copyright (c) 2015, Gregg Tavares All Rights Reserved.
+ * @license twgl.js 7.0.7 Copyright (c) 2015, Gregg Tavares All Rights Reserved.
  * Available via the MIT license.
  * see: http://github.com/greggman/twgl.js for details
  */
@@ -318,6 +318,7 @@ function attribBufferFromArrayLike(gl, array, arrayName) {
  * @property {number} [type] the type of the attribute (eg. `gl.FLOAT`, `gl.UNSIGNED_BYTE`, etc...) Default = `gl.FLOAT`
  * @property {boolean} [normalize] whether or not to normalize the data. Default = false
  * @property {number} [offset] offset into buffer in bytes. Default = 0
+ * @property {number} [transformFeedbackSize] size of the transform feedback range in bytes. Default = from `offset` to the end of the buffer.
  * @property {number} [stride] the stride in bytes per element. Default = 0
  * @property {number} [divisor] the divisor in instances. Default = 0.
  *    Requires WebGL2 or the ANGLE_instanced_arrays extension.
@@ -348,6 +349,7 @@ function attribBufferFromArrayLike(gl, array, arrayName) {
  * @property {boolean} [normalize] normalize for `vertexAttribPointer`. Default is true if type is `Int8Array` or `Uint8Array` otherwise false.
  * @property {number} [stride] stride for `vertexAttribPointer`. Default = 0
  * @property {number} [offset] offset for `vertexAttribPointer`. Default = 0
+ * @property {number} [transformFeedbackSize] size of the transform feedback range in bytes. Default = from `offset` to the end of the buffer.
  * @property {number} [divisor] divisor for `vertexAttribDivisor`. Default = 0.
  *     Requires WebGL2 or the ANGLE_instanced_arrays extension.
  *     and, if you using WebGL1 you must have called {@link module:twgl.addExtensionsToContext}
@@ -515,6 +517,7 @@ function createAttribsFromArrays(gl, arrays) {
           normalize: normalization,
           stride: array.stride || 0,
           offset: array.offset || 0,
+          transformFeedbackSize: array.transformFeedbackSize,
           divisor: array.divisor === undefined ? undefined : array.divisor,
           drawType: array.drawType
         };
@@ -4585,6 +4588,7 @@ var ELEMENT_ARRAY_BUFFER = 0x8893;
 var UNIFORM_BUFFER = 0x8a11;
 var TRANSFORM_FEEDBACK_BUFFER = 0x8c8e;
 var TRANSFORM_FEEDBACK = 0x8e22;
+var BUFFER_SIZE = 0x8764;
 var COMPILE_STATUS = 0x8b81;
 var LINK_STATUS = 0x8b82;
 var FRAGMENT_SHADER = 0x8b30;
@@ -5960,6 +5964,10 @@ function createTransformFeedbackInfo(gl, program) {
   }
   return info;
 }
+function getTransformFeedbackBufferSize(gl, buffer) {
+  gl.bindBuffer(TRANSFORM_FEEDBACK_BUFFER, buffer);
+  return gl.getBufferParameter(TRANSFORM_FEEDBACK_BUFFER, BUFFER_SIZE);
+}
 
 /**
  * Binds buffers for transform feedback.
@@ -5980,8 +5988,11 @@ function bindTransformFeedbackInfo(gl, transformFeedbackInfo, bufferInfo) {
     var varying = transformFeedbackInfo[name];
     if (varying) {
       var buf = bufferInfo[name];
-      if (buf.offset) {
-        gl.bindBufferRange(TRANSFORM_FEEDBACK_BUFFER, varying.index, buf.buffer, buf.offset, buf.size);
+      if (buf.offset || buf.transformFeedbackSize !== undefined) {
+        var _buf$transformFeedbac;
+        var offset = buf.offset || 0;
+        var size = (_buf$transformFeedbac = buf.transformFeedbackSize) !== null && _buf$transformFeedbac !== void 0 ? _buf$transformFeedbac : getTransformFeedbackBufferSize(gl, buf.buffer) - offset;
+        gl.bindBufferRange(TRANSFORM_FEEDBACK_BUFFER, varying.index, buf.buffer, offset, size);
       } else {
         gl.bindBufferBase(TRANSFORM_FEEDBACK_BUFFER, varying.index, buf.buffer);
       }

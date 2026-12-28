@@ -1,4 +1,4 @@
-/* @license twgl.js 7.0.6 Copyright (c) 2015, Gregg Tavares All Rights Reserved.
+/* @license twgl.js 7.0.7 Copyright (c) 2015, Gregg Tavares All Rights Reserved.
 Available via the MIT license.
 see: http://github.com/greggman/twgl.js for details */
 /*
@@ -236,7 +236,7 @@ function isSampler(gl, t) {
 const STATIC_DRAW                  = 0x88e4;
 const ARRAY_BUFFER$1                 = 0x8892;
 const ELEMENT_ARRAY_BUFFER$2         = 0x8893;
-const BUFFER_SIZE                  = 0x8764;
+const BUFFER_SIZE$1                  = 0x8764;
 
 const BYTE$1                         = 0x1400;
 const UNSIGNED_BYTE$2                = 0x1401;
@@ -427,6 +427,7 @@ function attribBufferFromArrayLike(gl, array, arrayName) {
  * @property {number} [type] the type of the attribute (eg. `gl.FLOAT`, `gl.UNSIGNED_BYTE`, etc...) Default = `gl.FLOAT`
  * @property {boolean} [normalize] whether or not to normalize the data. Default = false
  * @property {number} [offset] offset into buffer in bytes. Default = 0
+ * @property {number} [transformFeedbackSize] size of the transform feedback range in bytes. Default = from `offset` to the end of the buffer.
  * @property {number} [stride] the stride in bytes per element. Default = 0
  * @property {number} [divisor] the divisor in instances. Default = 0.
  *    Requires WebGL2 or the ANGLE_instanced_arrays extension.
@@ -457,6 +458,7 @@ function attribBufferFromArrayLike(gl, array, arrayName) {
  * @property {boolean} [normalize] normalize for `vertexAttribPointer`. Default is true if type is `Int8Array` or `Uint8Array` otherwise false.
  * @property {number} [stride] stride for `vertexAttribPointer`. Default = 0
  * @property {number} [offset] offset for `vertexAttribPointer`. Default = 0
+ * @property {number} [transformFeedbackSize] size of the transform feedback range in bytes. Default = from `offset` to the end of the buffer.
  * @property {number} [divisor] divisor for `vertexAttribDivisor`. Default = 0.
  *     Requires WebGL2 or the ANGLE_instanced_arrays extension.
  *     and, if you using WebGL1 you must have called {@link module:twgl.addExtensionsToContext}
@@ -621,6 +623,7 @@ function createAttribsFromArrays(gl, arrays) {
           normalize:     normalization,
           stride:        array.stride || 0,
           offset:        array.offset || 0,
+          transformFeedbackSize: array.transformFeedbackSize,
           divisor:       array.divisor === undefined ? undefined : array.divisor,
           drawType:      array.drawType,
         };
@@ -736,7 +739,7 @@ function getNumElementsFromAttributes(gl, attribs) {
     return 1; // There's no buffer
   }
   gl.bindBuffer(ARRAY_BUFFER$1, attrib.buffer);
-  const numBytes = gl.getBufferParameter(ARRAY_BUFFER$1, BUFFER_SIZE);
+  const numBytes = gl.getBufferParameter(ARRAY_BUFFER$1, BUFFER_SIZE$1);
   gl.bindBuffer(ARRAY_BUFFER$1, null);
 
   const bytesPerValue = getBytesPerValueForGLType(gl, attrib.type);
@@ -3389,6 +3392,7 @@ const UNIFORM_BUFFER                 = 0x8a11;
 const TRANSFORM_FEEDBACK_BUFFER      = 0x8c8e;
 
 const TRANSFORM_FEEDBACK             = 0x8e22;
+const BUFFER_SIZE                    = 0x8764;
 
 const COMPILE_STATUS                 = 0x8b81;
 const LINK_STATUS                    = 0x8b82;
@@ -4457,6 +4461,11 @@ function createTransformFeedbackInfo(gl, program) {
   return info;
 }
 
+function getTransformFeedbackBufferSize(gl, buffer) {
+  gl.bindBuffer(TRANSFORM_FEEDBACK_BUFFER, buffer);
+  return gl.getBufferParameter(TRANSFORM_FEEDBACK_BUFFER, BUFFER_SIZE);
+}
+
 /**
  * Binds buffers for transform feedback.
  *
@@ -4476,8 +4485,10 @@ function bindTransformFeedbackInfo(gl, transformFeedbackInfo, bufferInfo) {
     const varying = transformFeedbackInfo[name];
     if (varying) {
       const buf = bufferInfo[name];
-      if (buf.offset) {
-        gl.bindBufferRange(TRANSFORM_FEEDBACK_BUFFER, varying.index, buf.buffer, buf.offset, buf.size);
+      if (buf.offset || buf.transformFeedbackSize !== undefined) {
+        const offset = buf.offset || 0;
+        const size = buf.transformFeedbackSize ?? (getTransformFeedbackBufferSize(gl, buf.buffer) - offset);
+        gl.bindBufferRange(TRANSFORM_FEEDBACK_BUFFER, varying.index, buf.buffer, offset, size);
       } else {
         gl.bindBufferBase(TRANSFORM_FEEDBACK_BUFFER, varying.index, buf.buffer);
       }

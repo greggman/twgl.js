@@ -529,6 +529,37 @@ describe('program tests', () => {
 
   });
 
+  itWebGL2('binds the transform feedback byte range independently of attribute size', () => {
+    const {gl} = createContext2();
+    const attribs = twgl.createAttribsFromArrays(gl, {
+      position: {data: new Float32Array(12), size: 3, offset: 12, transformFeedbackSize: 24},
+    });
+    twgl.bindTransformFeedbackInfo(gl, {position: {index: 0}}, attribs);
+    assertNoWebGLError(gl);
+    assertEqual(attribs.position.numComponents, 3);
+    assertEqual(gl.getIndexedParameter(gl.TRANSFORM_FEEDBACK_BUFFER_START, 0), 12);
+    assertEqual(gl.getIndexedParameter(gl.TRANSFORM_FEEDBACK_BUFFER_SIZE, 0), 24);
+  });
+
+  itWebGL2('binds transform feedback from the offset to the end of the buffer by default', () => {
+    const {gl} = createContext2();
+    const attribs = twgl.createAttribsFromArrays(gl, {
+      position: {data: new Float32Array(12), size: 3, offset: 12},
+    });
+    twgl.bindTransformFeedbackInfo(gl, {position: {index: 0}}, attribs);
+    assertNoWebGLError(gl);
+    assertEqual(gl.getIndexedParameter(gl.TRANSFORM_FEEDBACK_BUFFER_START, 0), 12);
+    assertEqual(gl.getIndexedParameter(gl.TRANSFORM_FEEDBACK_BUFFER_SIZE, 0), 36);
+  });
+
+  itWebGL2('does not use the attribute size as the transform feedback byte size', () => {
+    const {gl} = createContext2();
+    const buffer = twgl.createBufferFromTypedArray(gl, new Float32Array(12));
+    twgl.bindTransformFeedbackInfo(gl, {position: {index: 0}}, {position: {buffer, size: 4, offset: 12}});
+    assertNoWebGLError(gl);
+    assertEqual(gl.getIndexedParameter(gl.TRANSFORM_FEEDBACK_BUFFER_SIZE, 0), 36);
+  });
+
   describe('uniform blocks', () => {
 
     itWebGL2('test uniform block', async() => {

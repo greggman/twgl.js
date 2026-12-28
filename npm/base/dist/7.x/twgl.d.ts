@@ -179,6 +179,7 @@ export function resizeCanvasToDisplaySize(canvas: HTMLCanvasElement, multiplier?
  * @property {number} [type] the type of the attribute (eg. `gl.FLOAT`, `gl.UNSIGNED_BYTE`, etc...) Default = `gl.FLOAT`
  * @property {boolean} [normalize] whether or not to normalize the data. Default = false
  * @property {number} [offset] offset into buffer in bytes. Default = 0
+ * @property {number} [transformFeedbackSize] size of the transform feedback range in bytes. Default = from `offset` to the end of the buffer.
  * @property {number} [stride] the stride in bytes per element. Default = 0
  * @property {number} [divisor] the divisor in instances. Default = 0.
  *    Requires WebGL2 or the ANGLE_instanced_arrays extension.
@@ -194,6 +195,7 @@ export type AttribInfo = {
     type?: number;
     normalize?: boolean;
     offset?: number;
+    transformFeedbackSize?: number;
     stride?: number;
     divisor?: number;
     buffer: WebGLBuffer;
@@ -216,6 +218,7 @@ export type AttribInfo = {
  * @property {boolean} [normalize] normalize for `vertexAttribPointer`. Default is true if type is `Int8Array` or `Uint8Array` otherwise false.
  * @property {number} [stride] stride for `vertexAttribPointer`. Default = 0
  * @property {number} [offset] offset for `vertexAttribPointer`. Default = 0
+ * @property {number} [transformFeedbackSize] size of the transform feedback range in bytes. Default = from `offset` to the end of the buffer.
  * @property {number} [divisor] divisor for `vertexAttribDivisor`. Default = 0.
  *     Requires WebGL2 or the ANGLE_instanced_arrays extension.
  *     and, if you using WebGL1 you must have called {@link addExtensionsToContext}
@@ -245,6 +248,7 @@ export type FullArraySpec = {
     normalize?: boolean;
     stride?: number;
     offset?: number;
+    transformFeedbackSize?: number;
     divisor?: number;
     attrib?: string;
     name?: string;
