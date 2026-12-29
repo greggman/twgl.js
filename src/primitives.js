@@ -577,9 +577,9 @@ function createSphereVertices(
   }
 
   opt_startLatitudeInRadians = opt_startLatitudeInRadians || 0;
-  opt_endLatitudeInRadians = opt_endLatitudeInRadians || Math.PI;
+  opt_endLatitudeInRadians = opt_endLatitudeInRadians ?? Math.PI;
   opt_startLongitudeInRadians = opt_startLongitudeInRadians || 0;
-  opt_endLongitudeInRadians = opt_endLongitudeInRadians || (Math.PI * 2);
+  opt_endLongitudeInRadians = opt_endLongitudeInRadians ?? (Math.PI * 2);
 
   const latRange = opt_endLatitudeInRadians - opt_startLatitudeInRadians;
   const longRange = opt_endLongitudeInRadians - opt_startLongitudeInRadians;
@@ -1638,7 +1638,7 @@ function createTorusVertices(
   }
 
   startAngle = startAngle || 0;
-  endAngle = endAngle || Math.PI * 2;
+  endAngle = endAngle ?? Math.PI * 2;
   const range = endAngle - startAngle;
 
   const radialParts = radialSubdivisions + 1;
