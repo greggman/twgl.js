@@ -137,4 +137,41 @@ describe('attribute/buffer tests', () => {
     assertEqual(getBufferSize(gl, attribs.untyped.buffer), Float32Array.BYTES_PER_ELEMENT * 6);
   });
 
+  [
+    { desc: 'array', indices: [0, 1, 2], glTypeName: 'UNSIGNED_SHORT' },
+    { desc: 'typed array', indices: new Uint8Array([0, 1, 2]), glTypeName: 'UNSIGNED_BYTE' },
+    { desc: 'data', indices: { data: [0, 1, 2] }, glTypeName: 'UNSIGNED_SHORT' },
+    { desc: 'data and type', indices: { data: [0, 1, 2], type: Uint8Array }, glTypeName: 'UNSIGNED_BYTE' },
+  ].forEach(({desc, indices, glTypeName}) => {
+    itWebGL(`createBuffersFromArrays returns values usable with drawElements for indices as ${desc}`, () => {
+      const {gl} = createContext();
+      const vs = `
+      attribute vec4 position;
+      void main() {
+        gl_Position = position;
+      }`;
+      const fs = `
+      precision mediump float;
+      void main() {
+        gl_FragColor = vec4(0, 1, 0, 1);
+      }`;
+      const programInfo = twgl.createProgramInfo(gl, [vs, fs]);
+      const buffers = twgl.createBuffersFromArrays(gl, {
+        position: [-1, -1, 0, 3, -1, 0, -1, 3, 0],
+        indices,
+      });
+      assertEqual(buffers.numElements, 3);
+      assertEqual(buffers.elementType, gl[glTypeName]);
+
+      gl.useProgram(programInfo.program);
+      twgl.setBuffersAndAttributes(gl, programInfo, {
+        attribs: { position: { buffer: buffers.position, numComponents: 3 } },
+        indices: buffers.indices,
+      });
+      gl.drawElements(gl.TRIANGLES, buffers.numElements, buffers.elementType, 0);
+      checkColor(gl, [0, 255, 0, 255]);
+      assertNoWebGLError(gl);
+    });
+  });
+
 });
