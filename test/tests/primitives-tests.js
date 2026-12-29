@@ -1,11 +1,29 @@
 import * as primitives from '../../src/primitives.js';
 
 import {
+  assertEqualApproximately,
   assertTruthy,
 } from '../assert.js';
 import {describe, it} from '../mocha-support.js';
 
 describe('primitives tests', () => {
+
+  it('createTorusVertices honors an end angle of zero', () => {
+    const {position} = primitives.createTorusVertices(1, 0.3, 4, 4, -Math.PI, 0);
+    // Halfway from -PI to 0 the ring points along negative X.
+    assertEqualApproximately(position[2 * 3], -1, 1e-6);
+  });
+
+  it('createSphereVertices honors an end longitude of zero', () => {
+    const {position} = primitives.createSphereVertices(1, 4, 2, 0, Math.PI, -Math.PI, 0);
+    // The middle vertex on the equator points along negative Z.
+    assertEqualApproximately(position[(5 + 2) * 3 + 2], -1, 1e-6);
+  });
+
+  it('createSphereVertices honors an end latitude of zero', () => {
+    const {position} = primitives.createSphereVertices(1, 4, 2, Math.PI / 2, 0);
+    assertEqualApproximately(position[2 * 5 * 3 + 1], 1, 1e-6);
+  });
 
   // For every non-degenerate triangle, the normals of its vertices should
   // point to the same side as the triangle's counter-clockwise winding.
