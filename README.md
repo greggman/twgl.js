@@ -376,6 +376,34 @@ gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_STENCIL, gl.drawingBufferWidth,
 gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, rb);
 ```
 
+### Releasing WebGL resources
+
+TWGL keeps the WebGL objects on the info objects it returns. Once you have
+finished drawing with the examples above, you can release their resources
+through the WebGL context. These examples own all their resources. If two
+meshes share a buffer or two framebuffers share an attachment, wait until
+the last user is finished before deleting it.
+
+```javascript
+for (const attrib of Object.values(bufferInfo.attribs)) {
+  gl.deleteBuffer(attrib.buffer);
+}
+gl.deleteBuffer(bufferInfo.indices);
+
+for (const texture of Object.values(textures)) {
+  gl.deleteTexture(texture);
+}
+
+gl.deleteFramebuffer(fbi.framebuffer);
+gl.deleteTexture(fbi.attachments[0]);       // RGBA color texture
+gl.deleteRenderbuffer(fbi.attachments[1]); // depth-stencil renderbuffer
+
+for (const shader of gl.getAttachedShaders(programInfo.program)) {
+  gl.deleteShader(shader);
+}
+gl.deleteProgram(programInfo.program);
+```
+
 ### Setting uniform and uniformblock structures and arrays
 
 Given an array of GLSL structures like this
