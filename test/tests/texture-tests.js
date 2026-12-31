@@ -519,4 +519,36 @@ describe('texture tests', () => {
     gl.deleteTexture(texture);
   });
 
+  itWebGL('createTexturesAsync resolves with the textures and sources by name', async() => {
+    const {gl} = createContext();
+    const green = [0, 255, 0, 255];
+    const red = [255, 0, 0, 255];
+    const { textures, sources } = await twgl.createTexturesAsync(gl, {
+      image: { src: createRedGreenURL(), flipY: true },
+      array: { src: [...red, ...green], width: 1 },
+    });
+
+    assertPixelFromTexture(gl, textures.image, green);
+    assertPixelFromTexture(gl, textures.array, red);
+    assertEqual(Object.keys(sources), ['image']);
+    assertEqual(sources.image.width, 1);
+    assertEqual(sources.image.height, 2);
+
+    assertNoWebGLError(gl);
+  });
+
+  itWebGL('createTexturesAsync rejects if an image can not be loaded', async() => {
+    const {gl} = createContext();
+    let errors;
+    try {
+      await twgl.createTexturesAsync(gl, {
+        good: { src: createRedGreenURL() },
+        bad: { src: 'data:image/png;base64,' },
+      });
+    } catch (e) {
+      errors = e;
+    }
+    assertEqual(errors.length, 1);
+  });
+
 });
