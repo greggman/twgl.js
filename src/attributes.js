@@ -747,8 +747,9 @@ function createBuffersFromArrays(gl, arrays) {
 
   // Ugh!
   if (arrays.indices) {
-    buffers.numElements = arrays.indices.length;
-    buffers.elementType = typedArrays.getGLTypeForTypedArray(makeTypedArray(arrays.indices), 'indices');
+    const indices = makeTypedArray(arrays.indices, 'indices');
+    buffers.numElements = indices.length;
+    buffers.elementType = typedArrays.getGLTypeForTypedArray(indices);
   } else {
     buffers.numElements = getNumElementsFromNonIndexedArrays(arrays);
   }
