@@ -169,7 +169,10 @@ function makeTypedArray(array, name) {
   let Type = array.type ? typedArrayTypeFromGLTypeOrTypedArrayCtor(array.type) : undefined;
   if (!Type) {
     if (isIndices(name)) {
-      Type = Uint16Array;
+      // Plain index arrays may address more than 65536 vertices.
+      Type = Array.isArray(array.data) && array.data.some(index => index > 65535)
+        ? Uint32Array
+        : Uint16Array;
     } else {
       Type = Float32Array;
     }
@@ -292,8 +295,8 @@ function attribBufferFromArrayLike(gl, array, arrayName) {
  * An individual array in {@link module:twgl.Arrays}
  *
  * When passed to {@link module:twgl.createBufferInfoFromArrays} if an ArraySpec is `number[]` or `ArrayBufferView`
- * the types will be guessed based on the name. `indices` will be `Uint16Array`, everything else will
- * be `Float32Array`. If an ArraySpec is a number it's the number of floats for an empty (zeroed) buffer.
+ * the types will be guessed based on the name. `indices` will be `Uint16Array` (or `Uint32Array` when an index exceeds 65535),
+ * everything else will be `Float32Array`. If an ArraySpec is a number it's the number of floats for an empty (zeroed) buffer.
  *
  * @typedef {(number|number[]|ArrayBufferView|module:twgl.FullArraySpec)} ArraySpec
  * @memberOf module:twgl

@@ -126,6 +126,13 @@ function createAugmentedTypedArray(numComponents, numElements, opt_type) {
   return augmentTypedArray(new Type(numComponents * numElements), numComponents);
 }
 
+// Indices into more than 65536 vertices do not fit in a Uint16Array: the
+// values would wrap around and triangles would point at the wrong vertices.
+function createIndices(numVertices, numTriangles) {
+  const Type = numVertices > 65536 ? Uint32Array : Uint16Array;
+  return createAugmentedTypedArray(3, numTriangles, Type);
+}
+
 function allButIndices(name) {
   return name !== "indices";
 }
@@ -473,8 +480,7 @@ function createPlaneVertices(
   }
 
   const numVertsAcross = subdivisionsWidth + 1;
-  const indices = createAugmentedTypedArray(
-      3, subdivisionsWidth * subdivisionsDepth * 2, Uint16Array);
+  const indices = createIndices(numVertices, subdivisionsWidth * subdivisionsDepth * 2);
 
   for (let z = 0; z < subdivisionsDepth; z++) {  // eslint-disable-line
     for (let x = 0; x < subdivisionsWidth; x++) {  // eslint-disable-line
@@ -614,7 +620,7 @@ function createSphereVertices(
   }
 
   const numVertsAround = subdivisionsAxis + 1;
-  const indices = createAugmentedTypedArray(3, subdivisionsAxis * subdivisionsHeight * 2, Uint16Array);
+  const indices = createIndices(numVertices, subdivisionsAxis * subdivisionsHeight * 2);
   for (let x = 0; x < subdivisionsAxis; x++) {  // eslint-disable-line
     for (let y = 0; y < subdivisionsHeight; y++) {  // eslint-disable-line
       // Make triangle 1 of quad.
@@ -839,7 +845,7 @@ function createTruncatedConeVertices(
   const positions = createAugmentedTypedArray(3, numVertices);
   const normals   = createAugmentedTypedArray(3, numVertices);
   const texcoords = createAugmentedTypedArray(2, numVertices);
-  const indices   = createAugmentedTypedArray(3, radialSubdivisions * (verticalSubdivisions + extra / 2) * 2, Uint16Array);
+  const indices   = createIndices(numVertices, radialSubdivisions * (verticalSubdivisions + extra / 2) * 2);
 
   const vertsAroundEdge = radialSubdivisions + 1;
 
@@ -1482,7 +1488,7 @@ function create3DFVertices() {
   }
 
   // Do outer surface.
-  const indices = createAugmentedTypedArray(3, (subdivisionsDown * 2) * (2 + subdivisionsThick), Uint16Array);
+  const indices = createIndices(numVertices, (subdivisionsDown * 2) * (2 + subdivisionsThick));
 
   function createSurface(leftArcOffset, rightArcOffset) {
     for (let z = 0; z < subdivisionsDown; ++z) {
@@ -1647,7 +1653,7 @@ function createTorusVertices(
   const positions   = createAugmentedTypedArray(3, numVertices);
   const normals     = createAugmentedTypedArray(3, numVertices);
   const texcoords   = createAugmentedTypedArray(2, numVertices);
-  const indices     = createAugmentedTypedArray(3, (radialSubdivisions) * (bodySubdivisions) * 2, Uint16Array);
+  const indices     = createIndices(numVertices, radialSubdivisions * bodySubdivisions * 2);
 
   for (let slice = 0; slice < bodyParts; ++slice) {
     const v = slice / bodySubdivisions;
@@ -1795,7 +1801,7 @@ function createDiscVertices(
   const positions = createAugmentedTypedArray(3, numVertices);
   const normals   = createAugmentedTypedArray(3, numVertices);
   const texcoords = createAugmentedTypedArray(2, numVertices);
-  const indices   = createAugmentedTypedArray(3, stacks * divisions * 2, Uint16Array);
+  const indices   = createIndices(numVertices, stacks * divisions * 2);
 
   let firstIndex = 0;
   const radiusSpan = radius - innerRadius;
@@ -2068,9 +2074,16 @@ function concatVertices(arrayOfArrays) {
   const base = names[baseName];
 
   const newArrays = {};
+  const totalVertices = base.reduce((sum, numElements) => sum + numElements, 0);
   Object.keys(names).forEach(function(name) {
     const info = getLengthOfCombinedArrays(name);
-    const newArraySpec = createArrayOfSameType(info.spec, info.length);
+    let newArraySpec = createArrayOfSameType(info.spec, info.length);
+    // Concatenating can push indices past what a Uint16Array can hold even
+    // when every input set fits on its own.
+    if (name === 'indices' && totalVertices > 65536 &&
+        getArray(newArraySpec) instanceof Uint16Array) {
+      newArraySpec = augmentTypedArray(new Uint32Array(info.length), 3);
+    }
     copyArraysToNewArray(name, base, getArray(newArraySpec));
     newArrays[name] = newArraySpec;
   });
