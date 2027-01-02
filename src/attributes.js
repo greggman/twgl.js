@@ -462,6 +462,18 @@ function createAttribsFromArrays(gl, arrays) {
  *     // assuming arrays.position has already been updated with new data.
  *     twgl.setAttribInfoBufferFromArray(gl, bufferInfo.attribs.position, arrays.position);
  *
+ * Updating one attribute leaves `bufferInfo.numElements` unchanged. In the
+ * indexed example above the draw count is the number of indices. For a
+ * non-indexed mesh, update the draw count yourself when the number of
+ * vertices changes. For example, with tightly packed 3-component positions:
+ *
+ *     const mesh = twgl.createBufferInfoFromArrays(gl, {
+ *       position: { numComponents: 3, data: new Float32Array(0) },
+ *     });
+ *     const positions = new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]);
+ *     twgl.setAttribInfoBufferFromArray(gl, mesh.attribs.position, positions);
+ *     mesh.numElements = positions.length / mesh.attribs.position.numComponents;
+ *
  * @param {WebGLRenderingContext} gl
  * @param {AttribInfo} attribInfo The attribInfo who's buffer contents to set. NOTE: If you have an attribute prefix
  *   the name of the attribute will include the prefix.
