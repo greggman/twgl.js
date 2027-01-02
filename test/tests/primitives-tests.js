@@ -20,6 +20,30 @@ describe('primitives tests', () => {
     assertEqualApproximately(position[(5 + 2) * 3 + 2], -1, 1e-6);
   });
 
+  it('indices use Uint32Array when there are more than 65536 vertices', () => {
+    const plane = primitives.createPlaneVertices(1, 1, 256, 256);
+    assertTruthy(plane.indices instanceof Uint32Array, 'plane indices are Uint32Array');
+    let max = 0;
+    for (const index of plane.indices) {
+      max = Math.max(max, index);
+    }
+    assertTruthy(max === 66048, `max plane index is ${max}`);
+    const small = primitives.createPlaneVertices(1, 1, 4, 4);
+    assertTruthy(small.indices instanceof Uint16Array, 'small plane indices stay Uint16Array');
+  });
+
+  it('concatVertices upgrades indices that outgrow Uint16Array', () => {
+    const a = primitives.createPlaneVertices(1, 1, 200, 200);
+    const b = primitives.createPlaneVertices(1, 1, 200, 200);
+    const merged = primitives.concatVertices([a, b]);
+    assertTruthy(merged.indices instanceof Uint32Array, 'merged indices are Uint32Array');
+    let max = 0;
+    for (const index of merged.indices) {
+      max = Math.max(max, index);
+    }
+    assertTruthy(max === 80801, `max merged index is ${max}`);
+  });
+
   it('createSphereVertices honors an end latitude of zero', () => {
     const {position} = primitives.createSphereVertices(1, 4, 2, Math.PI / 2, 0);
     assertEqualApproximately(position[2 * 5 * 3 + 1], 1, 1e-6);
