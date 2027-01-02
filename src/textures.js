@@ -2204,7 +2204,7 @@ function createTextures(gl, textureOptions, callback) {
  */
 function createTexturesAsync(gl, options) {
   return new Promise((resolve, reject) => {
-    createTexture(gl, options, (err, textures, sources) => {
+    createTextures(gl, options, (err, textures, sources) => {
       if (err) {
         reject(err);
       } else {
